@@ -2,29 +2,36 @@ using UnityEngine;
 
 public class PlayerController : MonoBehaviour
 {
-    public CharacterController controller;
     public Animator animator;
-    public float speed = 5f;
-    private float mouseMovement = 0f;
+    private float moveSpeed = 10f;
+    private float rotationSpeed = 50f;
+    private float jumpForce = 5f;
+    private Rigidbody myRigidbody;
+    void Awake()
+    {
+        myRigidbody = GetComponent<Rigidbody>();
+    }
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        Debug.Log("koodi yhdistetty peliobjektiin: " + name);
+        
     }
 
     // Update is called once per frame
     void Update()
     {
-        float forwardInput = Input.GetAxis("Vertical");
-        float sideInput = Input.GetAxis("Horizontal");
-        mouseMovement += Input.GetAxis("Mouse X");
+        float moveInput = Input.GetAxis("Vertical");
+        float rotationInput = Input.GetAxis("Horizontal");
+        
+        transform.Translate(Vector3.forward * moveInput * moveSpeed * Time.deltaTime);
+        transform.Rotate(Vector3.up * rotationInput * rotationSpeed * Time.deltaTime);
 
-        Vector3 direction = new Vector3(sideInput, -1, forwardInput);
-        transform.localRotation = Quaternion.Euler(0, mouseMovement, 0);
-        direction = transform.rotation * direction;
+        if (Input.GetKeyDown(KeyCode.Space))
+        {
+            myRigidbody.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
+        }
+        
 
-        controller.Move(direction * speed * Time.deltaTime);
-
-        animator.SetFloat("Speed", Mathf.Abs(forwardInput) + Mathf.Abs(sideInput));
+        animator.SetFloat("Speed", Mathf.Abs(moveInput));
     }
 }
